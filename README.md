@@ -1,6 +1,12 @@
-# Gel Flask Builder
+# Endurance Mix Builder
 
-A static one-page homemade endurance gel calculator for GitHub Pages.
+A static one-page endurance mix calculator for GitHub Pages.
+
+## Modes
+
+- Gel Flask: concentrated carbohydrate gel recipes with optional pectin or hydrogel-inspired texture.
+- Drink Bottle: carbohydrate + sodium fuel bottles with drink-strength guidance.
+- Hydration Only: no-carb sodium/electrolyte bottles with mg/L targeting.
 
 ## Files
 

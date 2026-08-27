@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Gel Flask Builder</title>
+    <title>Endurance Mix Builder</title>
     <meta
       name="description"
-      content="Calculate homemade endurance gel recipes by flask size, carbohydrate target, sugar ratio, sodium, and texture."
+      content="Build endurance gels, fuel bottles, and hydration-only bottles by volume, carbohydrate target, sodium concentration, and sugar ratio."
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -14,38 +14,53 @@
     <main class="shell">
       <section class="app-heading" aria-labelledby="page-title">
         <div>
-          <p class="eyebrow">Endurance fueling calculator</p>
-          <h1 id="page-title">Gel Flask Builder</h1>
-          <p>
-            Size a homemade carb gel to your flask, target carbs, sugar ratio,
-            sodium choice, and texture.
+          <p class="eyebrow">Endurance fueling and hydration calculator</p>
+          <h1 id="page-title">Endurance Mix Builder</h1>
+          <p id="mode-summary">
+            Size a homemade gel, fuel bottle, or hydration-only bottle to your
+            container, carb target, sugar ratio, and sodium plan.
           </p>
         </div>
         <div class="stat-strip" aria-label="Current recipe summary">
           <div>
             <span id="stat-carbs">90 g</span>
-            <small>carbs</small>
+            <small id="stat-carb-label">carbs</small>
           </div>
           <div>
             <span id="stat-volume">150 ml</span>
-            <small>flask</small>
+            <small>container</small>
           </div>
           <div>
             <span id="stat-texture">Thin syrup</span>
-            <small>texture</small>
+            <small id="stat-texture-label">texture</small>
           </div>
         </div>
+      </section>
+
+      <section class="mode-panel" aria-label="Mix mode">
+        <button type="button" class="active" data-mode="gel">
+          <span>Gel Flask</span>
+          <small>Concentrated carbs</small>
+        </button>
+        <button type="button" data-mode="drink">
+          <span>Drink Bottle</span>
+          <small>Carbs + sodium</small>
+        </button>
+        <button type="button" data-mode="hydration">
+          <span>Hydration Only</span>
+          <small>No-carb electrolyte bottle</small>
+        </button>
       </section>
 
       <section class="builder-grid">
         <div class="panel inputs-panel" aria-label="Recipe inputs">
           <div class="panel-heading">
-            <h2>Build The Flask</h2>
-            <p>Adjust the main variables. The recipe updates live.</p>
+            <h2 id="input-heading">Build The Flask</h2>
+            <p id="input-subheading">Adjust the main variables. The recipe updates live.</p>
           </div>
 
           <div class="control-group">
-            <label>Flask unit</label>
+            <label>Container unit</label>
             <div class="segmented">
               <button type="button" class="active" data-unit="ml">ml</button>
               <button type="button" data-unit="oz">fl oz</button>
@@ -53,21 +68,21 @@
           </div>
 
           <div class="control-group">
-            <label for="volume">Flask volume</label>
+            <label for="volume" id="volume-label">Container volume</label>
             <div class="number-row">
               <input id="volume" type="number" min="1" step="5" value="150" />
               <span id="volume-unit-label">ml</span>
             </div>
-            <div class="preset-row" id="presets" aria-label="Common flask sizes"></div>
+            <div class="preset-row" id="presets" aria-label="Common container sizes"></div>
           </div>
 
-          <div class="control-group">
-            <label for="carbs">Target carbs per flask</label>
+          <div class="control-group carb-control">
+            <label for="carbs" id="carb-label">Target carbs per container</label>
             <div class="range-head">
               <strong id="carb-display">90 g</strong>
-              <span id="carb-per-oz-display">17.7 g/fl oz</span>
+              <span id="carb-density-display">17.7 g/fl oz</span>
             </div>
-            <input id="carbs" type="range" min="20" max="250" step="5" value="90" />
+            <input id="carbs" type="range" min="0" max="250" step="5" value="90" />
             <input
               class="compact-number"
               id="carbs-number"
@@ -78,7 +93,7 @@
             />
           </div>
 
-          <div class="control-group">
+          <div class="control-group carb-control">
             <label for="ratio">Carbohydrate ratio</label>
             <select id="ratio">
               <option value="modern">Modern high-carb: 1:0.8 glucose:fructose</option>
@@ -95,18 +110,12 @@
               </label>
               <label>
                 Fructose parts
-                <input
-                  id="fructose-parts"
-                  type="number"
-                  min="0.1"
-                  step="0.1"
-                  value="0.8"
-                />
+                <input id="fructose-parts" type="number" min="0.1" step="0.1" value="0.8" />
               </label>
             </div>
           </div>
 
-          <div class="control-group">
+          <div class="control-group gel-control">
             <label for="gel-style">Gel style</label>
             <select id="gel-style">
               <option value="simple">Simple syrup</option>
@@ -115,20 +124,27 @@
             </select>
           </div>
 
+          <div class="control-group sodium-control">
+            <label>Sodium target</label>
+            <div class="segmented">
+              <button type="button" class="active" data-sodium-basis="container">
+                Per container
+              </button>
+              <button type="button" data-sodium-basis="liter">mg/L</button>
+            </div>
+            <p class="hint" id="sodium-basis-note">
+              Gel recipes usually think in total sodium per flask.
+            </p>
+          </div>
+
           <div class="split-controls">
             <div class="control-group">
-              <label for="sodium">Sodium</label>
-              <select id="sodium">
-                <option value="none">None</option>
-                <option value="light">Light: 200 mg</option>
-                <option value="moderate" selected>Moderate: 400 mg</option>
-                <option value="heavy">Heavy: 800 mg</option>
-                <option value="custom">Custom</option>
-              </select>
+              <label for="sodium" id="sodium-select-label">Sodium</label>
+              <select id="sodium"></select>
               <input
                 class="compact-number"
                 id="custom-sodium"
-                aria-label="Custom sodium in milligrams"
+                aria-label="Custom sodium"
                 type="number"
                 min="0"
                 value="400"
@@ -147,12 +163,12 @@
             </div>
           </div>
 
-          <div class="toggle-row">
+          <div class="toggle-row caffeine-control">
             <label for="caffeine">Add caffeine</label>
             <input id="caffeine" type="checkbox" />
           </div>
-          <div class="control-group" id="caffeine-group" hidden>
-            <label for="caffeine-mg">Caffeine per flask</label>
+          <div class="control-group caffeine-control" id="caffeine-group" hidden>
+            <label for="caffeine-mg">Caffeine per container</label>
             <div class="number-row">
               <input id="caffeine-mg" type="number" min="0" value="50" />
               <span>mg</span>
@@ -162,40 +178,34 @@
 
         <div class="panel recipe-panel" aria-label="Calculated recipe">
           <div class="panel-heading">
-            <h2>Your Recipe</h2>
-            <p>Weigh ingredients, dissolve with warm water, cool, and flask.</p>
+            <h2 id="recipe-heading">Your Recipe</h2>
+            <p id="recipe-subheading">Weigh ingredients, dissolve with warm water, cool, and flask.</p>
           </div>
 
-          <div class="warning" id="warning" role="status">
-            This target is likely too concentrated for the selected flask. The
-            water amount below uses the minimum mixing estimate and may exceed
-            the flask once fully blended.
-          </div>
-
+          <div class="warning" id="warning" role="status"></div>
           <div class="recipe-list" id="recipe-list"></div>
-
           <button class="copy-button" type="button" id="copy-button">Copy recipe</button>
 
           <div class="metrics-grid">
             <div class="metric">
-              <span id="metric-carb-ml">0.6 g</span>
-              <small>Carbs per ml</small>
+              <span id="metric-one">0.6 g</span>
+              <small id="metric-one-label">Carbs per ml</small>
             </div>
             <div class="metric">
-              <span id="metric-carb-oz">17.7 g</span>
-              <small>Carbs per fl oz</small>
+              <span id="metric-two">17.7 g</span>
+              <small id="metric-two-label">Carbs per fl oz</small>
             </div>
             <div class="metric">
-              <span id="metric-carb-10ml">6 g</span>
-              <small>Carbs per 10 ml</small>
+              <span id="metric-three">600 mg/L</span>
+              <small id="metric-three-label">Sodium concentration</small>
             </div>
             <div class="metric">
-              <span id="metric-servings">3x</span>
-              <small>30 g servings</small>
+              <span id="metric-four">3x</span>
+              <small id="metric-four-label">30 g servings</small>
             </div>
           </div>
 
-          <div class="water-note">
+          <div class="water-note" id="guidance-note">
             Chase each 25-30 g of carbohydrate with plain water. Concentrated
             gels are designed to be taken with fluid.
           </div>
@@ -204,8 +214,8 @@
 
       <section class="info-grid" aria-label="Ratio and evidence notes">
         <article class="info-panel">
-          <h2>How The Ratios Read</h2>
-          <p>
+          <h2 id="info-one-title">How The Ratios Read</h2>
+          <p id="info-one-body">
             The modern preset is written as glucose-type carb to fructose:
             1:0.8. In ingredient terms, that is about 1.25:1
             maltodextrin:fructose. The classic preset is a simpler 2:1
@@ -213,20 +223,18 @@
           </p>
         </article>
         <article class="info-panel">
-          <h2>Mixing Notes</h2>
-          <p>
-            Warm the water, add powders gradually, stir until smooth, then cool
-            before filling. Final volume varies by ingredient brand, trapped air,
-            and mixing method, so leave a little headroom on first tests.
+          <h2 id="info-two-title">Drink Strength</h2>
+          <p id="info-two-body">
+            Fuel bottles are easier to judge by carbohydrate concentration:
+            light under 4%, standard 4-8%, strong 8-12%, and concentrated above 12%.
           </p>
         </article>
         <article class="info-panel">
           <h2>Training Caveats</h2>
           <p>
-            Test in training, build high carb intakes gradually, refrigerate
-            homemade gels, and discard anything with odd smell, texture, or
-            separation. Medical conditions deserve advice from a clinician or
-            sports dietitian.
+            Test in training, build high carb intakes gradually, and adjust
+            sodium to heat, sweat rate, and tolerance. Medical conditions deserve
+            advice from a clinician or sports dietitian.
           </p>
         </article>
       </section>
