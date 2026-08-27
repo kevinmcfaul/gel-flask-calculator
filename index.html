@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gel Flask Builder</title>
+    <meta
+      name="description"
+      content="Calculate homemade endurance gel recipes by flask size, carbohydrate target, sugar ratio, sodium, and texture."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="app-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Endurance fueling calculator</p>
+          <h1 id="page-title">Gel Flask Builder</h1>
+          <p>
+            Size a homemade carb gel to your flask, target carbs, sugar ratio,
+            sodium choice, and texture.
+          </p>
+        </div>
+        <div class="stat-strip" aria-label="Current recipe summary">
+          <div>
+            <span id="stat-carbs">90 g</span>
+            <small>carbs</small>
+          </div>
+          <div>
+            <span id="stat-volume">150 ml</span>
+            <small>flask</small>
+          </div>
+          <div>
+            <span id="stat-texture">Thin syrup</span>
+            <small>texture</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="builder-grid">
+        <div class="panel inputs-panel" aria-label="Recipe inputs">
+          <div class="panel-heading">
+            <h2>Build The Flask</h2>
+            <p>Adjust the main variables. The recipe updates live.</p>
+          </div>
+
+          <div class="control-group">
+            <label>Flask unit</label>
+            <div class="segmented">
+              <button type="button" class="active" data-unit="ml">ml</button>
+              <button type="button" data-unit="oz">fl oz</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="volume">Flask volume</label>
+            <div class="number-row">
+              <input id="volume" type="number" min="1" step="5" value="150" />
+              <span id="volume-unit-label">ml</span>
+            </div>
+            <div class="preset-row" id="presets" aria-label="Common flask sizes"></div>
+          </div>
+
+          <div class="control-group">
+            <label for="carbs">Target carbs per flask</label>
+            <div class="range-head">
+              <strong id="carb-display">90 g</strong>
+              <span id="carb-per-oz-display">17.7 g/fl oz</span>
+            </div>
+            <input id="carbs" type="range" min="20" max="250" step="5" value="90" />
+            <input
+              class="compact-number"
+              id="carbs-number"
+              aria-label="Target carbohydrates in grams"
+              type="number"
+              min="0"
+              value="90"
+            />
+          </div>
+
+          <div class="control-group">
+            <label for="ratio">Carbohydrate ratio</label>
+            <select id="ratio">
+              <option value="modern">Modern high-carb: 1:0.8 glucose:fructose</option>
+              <option value="classic">Classic: 2:1 maltodextrin:fructose</option>
+              <option value="equal">Equal split: 1:1 maltodextrin:fructose</option>
+              <option value="sucrose">Pantry mode: table sugar only</option>
+              <option value="custom">Custom: your ratio</option>
+            </select>
+            <p class="hint" id="ratio-note"></p>
+            <div class="parts-grid" id="custom-ratio" hidden>
+              <label>
+                Maltodextrin parts
+                <input id="md-parts" type="number" min="0.1" step="0.1" value="1" />
+              </label>
+              <label>
+                Fructose parts
+                <input
+                  id="fructose-parts"
+                  type="number"
+                  min="0.1"
+                  step="0.1"
+                  value="0.8"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="gel-style">Gel style</label>
+            <select id="gel-style">
+              <option value="simple">Simple syrup</option>
+              <option value="pectin">Pectin gel</option>
+              <option value="hydrogel">Hydrogel-inspired</option>
+            </select>
+          </div>
+
+          <div class="split-controls">
+            <div class="control-group">
+              <label for="sodium">Sodium</label>
+              <select id="sodium">
+                <option value="none">None</option>
+                <option value="light">Light: 200 mg</option>
+                <option value="moderate" selected>Moderate: 400 mg</option>
+                <option value="heavy">Heavy: 800 mg</option>
+                <option value="custom">Custom</option>
+              </select>
+              <input
+                class="compact-number"
+                id="custom-sodium"
+                aria-label="Custom sodium in milligrams"
+                type="number"
+                min="0"
+                value="400"
+                hidden
+              />
+            </div>
+
+            <div class="control-group">
+              <label>Sodium source</label>
+              <div class="segmented">
+                <button type="button" class="active" data-sodium-source="citrate">
+                  Citrate
+                </button>
+                <button type="button" data-sodium-source="salt">Salt</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label for="caffeine">Add caffeine</label>
+            <input id="caffeine" type="checkbox" />
+          </div>
+          <div class="control-group" id="caffeine-group" hidden>
+            <label for="caffeine-mg">Caffeine per flask</label>
+            <div class="number-row">
+              <input id="caffeine-mg" type="number" min="0" value="50" />
+              <span>mg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel recipe-panel" aria-label="Calculated recipe">
+          <div class="panel-heading">
+            <h2>Your Recipe</h2>
+            <p>Weigh ingredients, dissolve with warm water, cool, and flask.</p>
+          </div>
+
+          <div class="warning" id="warning" role="status">
+            This target is likely too concentrated for the selected flask. The
+            water amount below uses the minimum mixing estimate and may exceed
+            the flask once fully blended.
+          </div>
+
+          <div class="recipe-list" id="recipe-list"></div>
+
+          <button class="copy-button" type="button" id="copy-button">Copy recipe</button>
+
+          <div class="metrics-grid">
+            <div class="metric">
+              <span id="metric-carb-ml">0.6 g</span>
+              <small>Carbs per ml</small>
+            </div>
+            <div class="metric">
+              <span id="metric-carb-oz">17.7 g</span>
+              <small>Carbs per fl oz</small>
+            </div>
+            <div class="metric">
+              <span id="metric-carb-10ml">6 g</span>
+              <small>Carbs per 10 ml</small>
+            </div>
+            <div class="metric">
+              <span id="metric-servings">3x</span>
+              <small>30 g servings</small>
+            </div>
+          </div>
+
+          <div class="water-note">
+            Chase each 25-30 g of carbohydrate with plain water. Concentrated
+            gels are designed to be taken with fluid.
+          </div>
+        </div>
+      </section>
+
+      <section class="info-grid" aria-label="Ratio and evidence notes">
+        <article class="info-panel">
+          <h2>How The Ratios Read</h2>
+          <p>
+            The modern preset is written as glucose-type carb to fructose:
+            1:0.8. In ingredient terms, that is about 1.25:1
+            maltodextrin:fructose. The classic preset is a simpler 2:1
+            maltodextrin:fructose split.
+          </p>
+        </article>
+        <article class="info-panel">
+          <h2>Mixing Notes</h2>
+          <p>
+            Warm the water, add powders gradually, stir until smooth, then cool
+            before filling. Final volume varies by ingredient brand, trapped air,
+            and mixing method, so leave a little headroom on first tests.
+          </p>
+        </article>
+        <article class="info-panel">
+          <h2>Training Caveats</h2>
+          <p>
+            Test in training, build high carb intakes gradually, refrigerate
+            homemade gels, and discard anything with odd smell, texture, or
+            separation. Medical conditions deserve advice from a clinician or
+            sports dietitian.
+          </p>
+        </article>
+      </section>
+
+      <details class="evidence">
+        <summary>Evidence and references</summary>
+        <ul>
+          <li>
+            Jeukendrup 2014 carbohydrate intake guidelines:
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4008807/">PMC</a>
+          </li>
+          <li>
+            Wallis et al. 2005 maltodextrin + fructose oxidation study:
+            <a href="https://pubmed.ncbi.nlm.nih.gov/15741841/">PubMed</a>
+          </li>
+          <li>
+            O'Brien &amp; Rowlands 2011 ratio comparison:
+            <a href="https://journals.physiology.org/doi/abs/10.1152/ajpgi.00419.2010">
+              Journal
+            </a>
+          </li>
+          <li>
+            O'Brien et al. 2013 ratio and sprint performance study:
+            <a href="https://pubmed.ncbi.nlm.nih.gov/23949097/">PubMed</a>
+          </li>
+          <li>
+            Rowlands &amp; Houltham 2017 half-Ironman field study:
+            <a href="https://pubmed.ncbi.nlm.nih.gov/28350714/">PubMed</a>
+          </li>
+          <li>
+            Sutehall et al. 2020 alginate/pectin gastric emptying study:
+            <a href="https://pubmed.ncbi.nlm.nih.gov/32079920/">PubMed</a>
+          </li>
+        </ul>
+      </details>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
