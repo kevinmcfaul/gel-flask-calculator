@@ -1,17 +1,35 @@
 # Endurance Mix Builder
 
-A static one-page endurance mix calculator for GitHub Pages.
+A one-page endurance mix calculator built with React, TypeScript, Tailwind CSS, and shadcn-style local UI components.
 
-## Modes
+## What It Builds
 
-- Gel Flask: concentrated carbohydrate gel recipes with optional pectin or hydrogel-inspired texture.
-- Drink Bottle: carbohydrate + sodium fuel bottles with drink-strength guidance.
-- Hydration Only: no-carb sodium/electrolyte bottles with mg/L targeting.
+- Gel flasks
+- Drink bottles
+- Hydration-only bottles
 
-## Files
+The calculator handles carbohydrate ratios, sodium citrate or salt conversion, sodium mg/L, optional flavor add-ins, caffeine, gel texture agents, and plain water volume.
 
-- `index.html` contains the page structure and references the separate assets.
-- `styles.css` contains all visual styling.
-- `app.js` contains all calculator logic and interactions.
+## Project Structure
 
-Upload these files to the root of a GitHub repository, then enable GitHub Pages from the repository settings.
+- `app/page.tsx` is the main app screen.
+- `lib/calculations.ts` contains the nutrition and volume calculations.
+- `components/ui/` contains local shadcn-style UI primitives.
+- `app/globals.css` contains theme tokens and global styling.
+
+## Run Locally
+
+```bash
+pnpm install
+pnpm run dev
+```
+
+## Build
+
+```bash
+pnpm run build
+```
+
+## Notes
+
+This app is for endurance nutrition planning and recipe building. It is not medical advice. Test mixes in training and adjust carbohydrate and sodium targets for tolerance, heat, sweat rate, and duration.
