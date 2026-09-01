@@ -222,6 +222,14 @@ export function formatMl(value: number) {
   return `${Math.round(value)} ml`;
 }
 
+export function formatVolume(valueMl: number, unit: Unit) {
+  if (unit === "oz") {
+    return `${round(valueMl / OZ_TO_ML, 1)} fl oz`;
+  }
+
+  return formatMl(valueMl);
+}
+
 function gelConcentrationLabel(carbPerMl: number) {
   if (carbPerMl < 0.4) return "Drink-like";
   if (carbPerMl < 0.7) return "Thin syrup";
@@ -395,17 +403,17 @@ export function copyRecipe(input: RecipeInput, recipe: RecipeResult) {
   return [
     "Endurance Mix Builder recipe",
     `Mode: ${modeDetails[input.mode].label}`,
-    `Container: ${Math.round(recipe.volumeMl)} ml (${round(recipe.volumeMl / OZ_TO_ML, 1)} fl oz)`,
+    `Container: ${formatVolume(recipe.volumeMl, input.unit)}`,
     input.mode !== "hydration"
       ? `Total carbohydrate: ${Math.round(recipe.totalCarbs)} g`
       : "",
     ...carbLines,
     input.flavorPreset !== "none"
-      ? `${recipe.flavor.label}: ${recipe.flavorFluidMl > 0 ? formatMl(recipe.flavorFluidMl) : "to taste"}${recipe.flavorCarbs > 0 ? `, ${round(recipe.flavorCarbs, 1)} g carbs` : ""}`
+      ? `${recipe.flavor.label}: ${recipe.flavorFluidMl > 0 ? formatVolume(recipe.flavorFluidMl, input.unit) : "to taste"}${recipe.flavorCarbs > 0 ? `, ${round(recipe.flavorCarbs, 1)} g carbs` : ""}`
       : "",
     input.mode === "gel"
-      ? `Plain water: ${formatMl(recipe.waterMl)}`
-      : `Plain water: about ${formatMl(recipe.waterMl)}, then top to ${Math.round(recipe.volumeMl)} ml`,
+      ? `Plain water: ${formatVolume(recipe.waterMl, input.unit)}`
+      : `Plain water: about ${formatVolume(recipe.waterMl, input.unit)}, then top to ${formatVolume(recipe.volumeMl, input.unit)}`,
     recipe.sodiumSourceGrams > 0
       ? `${recipe.sodiumSourceName}: ${formatGrams(recipe.sodiumSourceGrams)} (${Math.round(recipe.sodiumMg)} mg sodium, ${Math.round(recipe.sodiumMgPerLiter)} mg/L)`
       : "Sodium source: none",

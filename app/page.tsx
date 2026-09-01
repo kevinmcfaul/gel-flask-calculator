@@ -32,7 +32,7 @@ import {
   copyRecipe,
   flavorPresets,
   formatGrams,
-  formatMl,
+  formatVolume,
   modeDetails,
   ratioDetails,
   round,
@@ -139,13 +139,30 @@ export default function Home() {
           </div>
           <div className="grid gap-2 sm:grid-cols-3 lg:w-[430px]">
             <Stat value={`${Math.round(recipe.totalCarbs)} g`} label="carbs" />
-            <Stat value={`${Math.round(recipe.volumeMl)} ml`} label="container" />
+            <Stat value={formatVolume(recipe.volumeMl, input.unit)} label="container" />
             <Stat
               value={input.mode === "gel" ? recipe.gelConcentration : recipe.drinkStrength}
               label={input.mode === "gel" ? "texture" : "strength"}
             />
           </div>
         </header>
+
+        <nav
+          className="flex flex-wrap gap-2 rounded-lg border bg-card/70 p-2"
+          aria-label="Page sections"
+        >
+          {["About", "Methodology", "References", "Privacy", "Contact"].map(
+            (section) => (
+              <a
+                key={section}
+                className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium no-underline hover:bg-accent hover:text-accent-foreground"
+                href={`#${section.toLowerCase()}`}
+              >
+                {section}
+              </a>
+            ),
+          )}
+        </nav>
 
         <div className="grid gap-2 md:grid-cols-3" aria-label="Mix mode">
           {modes.map((mode) => (
@@ -217,7 +234,7 @@ export default function Home() {
                       <span className="text-sm text-muted-foreground">
                         {input.mode === "drink"
                           ? `${round(recipe.carbPercent, 1)}% drink strength`
-                          : `${round(recipe.carbPerOz, 1)} g/fl oz`}
+                          : densityText(recipe, input.unit)}
                       </span>
                     </div>
                     <Input
@@ -412,14 +429,27 @@ export default function Home() {
                 </p>
                 {input.flavorPreset === "custom" && (
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <Control label="Flavor liquid ml" htmlFor="flavor-fluid">
+                    <Control
+                      label={`Flavor liquid ${input.unit === "ml" ? "ml" : "fl oz"}`}
+                      htmlFor="flavor-fluid"
+                    >
                       <Input
                         id="flavor-fluid"
                         type="number"
                         min={0}
-                        value={input.customFlavorFluidMl}
+                        step={input.unit === "ml" ? 1 : 0.1}
+                        value={
+                          input.unit === "ml"
+                            ? input.customFlavorFluidMl
+                            : round(input.customFlavorFluidMl / OZ_TO_ML, 1)
+                        }
                         onChange={(event) =>
-                          update({ customFlavorFluidMl: Number(event.target.value) })
+                          update({
+                            customFlavorFluidMl:
+                              input.unit === "ml"
+                                ? Number(event.target.value)
+                                : Number(event.target.value) * OZ_TO_ML,
+                          })
                         }
                       />
                     </Control>
@@ -484,6 +514,7 @@ export default function Home() {
         </section>
 
         <InfoPanels mode={input.mode} />
+        <SupportSections />
         <Evidence />
       </div>
     </main>
@@ -609,7 +640,11 @@ function RecipeCard({
           {input.flavorPreset !== "none" && (
             <RecipeLine
               name={recipe.flavor.label}
-              value={recipe.flavorFluidMl > 0 ? formatMl(recipe.flavorFluidMl) : "to taste"}
+              value={
+                recipe.flavorFluidMl > 0
+                  ? formatVolume(recipe.flavorFluidMl, input.unit)
+                  : "to taste"
+              }
               detail={
                 recipe.flavorCarbs > 0
                   ? `${round(recipe.flavorCarbs, 1)} g carbs counted toward target`
@@ -621,8 +656,8 @@ function RecipeCard({
             name={input.mode === "gel" ? "Plain water" : "Plain water"}
             value={
               input.mode === "gel"
-                ? formatMl(recipe.waterMl)
-                : `${formatMl(recipe.waterMl)} plus top-up`
+                ? formatVolume(recipe.waterMl, input.unit)
+                : `${formatVolume(recipe.waterMl, input.unit)} plus top-up`
             }
             detail={
               input.mode === "gel"
@@ -739,12 +774,12 @@ function Metrics({ input, recipe }: { input: RecipeInput; recipe: RecipeResult }
         ? [
             [`${round(recipe.carbPercent, 1)}%`, "Drink strength"],
             [`${Math.round(recipe.sodiumMgPerLiter)} mg/L`, "Sodium concentration"],
-            [`${round(recipe.carbsPer10Ml, 1)} g`, "Carbs per 10 ml"],
+            densityMetric(recipe, input.unit),
             [`${round(recipe.estimatedServings, 1)}x`, "30 g servings"],
           ]
         : [
-            [`${round(recipe.carbPerMl, 2)} g`, "Carbs per ml"],
-            [`${round(recipe.carbPerOz, 1)} g`, "Carbs per fl oz"],
+            densityMetric(recipe, input.unit),
+            [formatVolume(recipe.waterMl, input.unit), "Plain water"],
             [`${Math.round(recipe.sodiumMgPerLiter)} mg/L`, "Sodium concentration"],
             [`${round(recipe.estimatedServings, 1)}x`, "30 g servings"],
           ];
@@ -756,6 +791,18 @@ function Metrics({ input, recipe }: { input: RecipeInput; recipe: RecipeResult }
       ))}
     </div>
   );
+}
+
+function densityText(recipe: RecipeResult, unit: Unit) {
+  return unit === "ml"
+    ? `${round(recipe.carbPerMl, 2)} g/ml`
+    : `${round(recipe.carbPerOz, 1)} g/fl oz`;
+}
+
+function densityMetric(recipe: RecipeResult, unit: Unit): [string, string] {
+  return unit === "ml"
+    ? [`${round(recipe.carbPerMl, 2)} g`, "Carbs per ml"]
+    : [`${round(recipe.carbPerOz, 1)} g`, "Carbs per fl oz"];
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
@@ -845,6 +892,78 @@ function Evidence() {
         </details>
       </CardContent>
     </Card>
+  );
+}
+
+function SupportSections() {
+  return (
+    <section className="grid gap-3 md:grid-cols-2" aria-label="App information">
+      <Card id="about">
+        <CardHeader>
+          <CardTitle className="text-base">About</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm leading-6 text-muted-foreground">
+          Endurance Mix Builder helps runners, cyclists, swimmers, mountain
+          bikers, and ultra-endurance athletes turn a container size into a
+          practical homemade mix recipe. It is built for planning gels, fuel
+          bottles, and hydration-only bottles by weight, volume, ratio, sodium,
+          flavor, and texture.
+        </CardContent>
+      </Card>
+
+      <Card id="methodology">
+        <CardHeader>
+          <CardTitle className="text-base">Methodology</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm leading-6 text-muted-foreground">
+          The calculator uses evidence-informed carbohydrate ratio presets,
+          sodium-source conversion factors, and simple displacement estimates.
+          Maltodextrin and fructose are split by the selected ratio, sodium
+          citrate and table salt are converted from sodium targets, and liquid
+          flavor additions reduce the plain water amount so the final mix fits
+          the selected container unit.
+        </CardContent>
+      </Card>
+
+      <Card id="references">
+        <CardHeader>
+          <CardTitle className="text-base">References</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm leading-6 text-muted-foreground">
+          The formula presets are informed by endurance nutrition research on
+          multiple transportable carbohydrates, including glucose or
+          maltodextrin with fructose, plus published discussion of concentrated
+          carbohydrate drinks and alginate/pectin hydrogel-style mixtures. The
+          detailed study links are listed in the evidence drawer below.
+        </CardContent>
+      </Card>
+
+      <Card id="privacy">
+        <CardHeader>
+          <CardTitle className="text-base">Privacy</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm leading-6 text-muted-foreground">
+          This calculator runs in the browser and does not require an account.
+          Recipe inputs are used to update the page and copy recipes locally.
+          If analytics, ads, or affiliate links are added later, this section
+          should be updated to explain what third-party services are used and
+          what data they may collect.
+        </CardContent>
+      </Card>
+
+      <Card id="contact" className="md:col-span-2">
+        <CardHeader>
+          <CardTitle className="text-base">Contact</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm leading-6 text-muted-foreground">
+          Questions, corrections, feature ideas, or recipe notes can be sent to{" "}
+          <a href="mailto:EnduranceMixBuilder@gmail.com">
+            EnduranceMixBuilder@gmail.com
+          </a>
+          .
+        </CardContent>
+      </Card>
+    </section>
   );
 }
 

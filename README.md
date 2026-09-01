@@ -8,7 +8,9 @@ A one-page endurance mix calculator built with React, TypeScript, Tailwind CSS, 
 - Drink bottles
 - Hydration-only bottles
 
-The calculator handles carbohydrate ratios, sodium citrate or salt conversion, sodium mg/L, optional flavor add-ins, caffeine, gel texture agents, and plain water volume.
+The calculator handles carbohydrate ratios, sodium citrate or salt conversion, sodium mg/L, optional flavor add-ins, caffeine, gel texture agents, and plain water volume. Volume displays match the selected container unit.
+
+The page also includes simple support sections for About, Methodology, References, Privacy, and Contact.
 
 ## Project Structure
 
